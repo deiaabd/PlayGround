@@ -18,6 +18,7 @@ function render(){
 }
 render();
 $('#addTaskBtn').onclick=()=>{$('#taskDialog').showModal();setTimeout(()=>$('#taskName').focus(),50)};
+$('#bottomAddBtn').onclick=()=>{$('#taskDialog').showModal();setTimeout(()=>$('#taskName').focus(),50)};
 $('#taskForm').onsubmit=e=>{if(e.submitter&&e.submitter.value==='cancel')return;if($('#taskName').value.trim()){tasks.push({name:$('#taskName').value.trim(),category:$('#taskCategory').value,done:false,time:'45 دقيقة'});save();render();$('#taskName').value='';$('#taskDialog').close()}};
 const names={today:'صباح الخير، أحمد',calendar:'تقويمك',tasks:'جميع المهام',stats:'إحصاءاتك'};
 document.querySelectorAll('.nav-item[data-view]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));btn.classList.add('active');const view=btn.dataset.view;$('#viewTitle').textContent=names[view];if(view==='today'){$('.dashboard').hidden=false;$('#otherView').hidden=true}else{$('.dashboard').hidden=true;$('#otherView').hidden=false;$('#emptyTitle').textContent=names[view]}});
