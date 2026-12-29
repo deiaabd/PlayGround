@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ميزان الوقت</title>
+  <style>
+    :root {
+      --ink:#172234; --muted:#73808f; --paper:#f5f7f8; --card:#fff;
+      --lime:#b7df5b; --blue:#3d86e8; --orange:#ffb34d; --pink:#ef7b9c;
+      --line:#dde4e8;
+    }
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;font-family:Tahoma,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink)}
+    button,input{font:inherit} button{cursor:pointer;border:0} 
+    .app{min-height:100vh;display:grid;grid-template-columns:232px 1fr 280px}
+    .sidebar{background:#fff;border-left:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column}
+    .brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900;margin:0 8px 34px}
+    .brand-mark{width:38px;height:38px;border-radius:12px;background:var(--lime);display:grid;place-items:center;transform:rotate(-4deg)}
+    .brand-mark svg{transform:rotate(4deg)}
+    .nav{display:flex;flex-direction:column;gap:7px}.nav button{height:48px;border-radius:12px;background:transparent;color:#697586;text-align:right;padding:0 12px;display:flex;gap:11px;align-items:center;font-weight:700}
+    .nav button.active{background:#edf6da;color:#425c18}.nav button span:first-child{width:23px;text-align:center}
+    .profile{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;display:flex;align-items:center;gap:10px}.avatar{width:42px;height:42px;border-radius:50%;background:#dce9ef;display:grid;place-items:center;font-size:20px}.profile small{display:block;color:var(--muted);margin-top:3px}
+    main{padding:28px 32px 40px;overflow:hidden}.topbar{height:48px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.topbar h1{font-size:26px;margin:0}.day-pill{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:8px 12px;color:#667383;font-size:13px}
+    .screen{display:none}.screen.active{display:block}
+    .hero{background:linear-gradient(135deg,#f8fbef,#edf4d8);border-radius:22px;padding:24px 28px;display:grid;grid-template-columns:1fr 240px;align-items:center;min-height:154px;border:1px solid #e5edcf}.hero h2{font-size:23px;margin:0 0 8px}.hero p{color:#65705a;margin:0 0 18px}.primary{background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;font-weight:800}.hero-art{position:relative;height:112px}.sun{position:absolute;width:70px;height:70px;border-radius:50%;background:var(--lime);left:18px;top:4px}.clock{position:absolute;width:86px;height:86px;border:8px solid #fff;border-radius:50%;left:78px;top:17px;background:#d9ecaa;box-shadow:0 8px 20px #9aaa7140}.clock:before{content:"";position:absolute;width:7px;height:28px;background:var(--ink);border-radius:5px;left:32px;top:12px;transform-origin:bottom;transform:rotate(28deg)}.clock:after{content:"";position:absolute;width:24px;height:7px;background:var(--ink);border-radius:5px;left:31px;top:38px}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px}.section-head h3{margin:0;font-size:17px}.section-head button{background:transparent;color:#71808f;font-weight:700}
+    .categories{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.category{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;min-height:112px}.category-top{display:flex;justify-content:space-between;align-items:center}.cat-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px}.cat-hours{font-size:14px;font-weight:900}.category-name{font-size:12px;color:var(--muted);margin-top:12px}.category-bar{height:5px;background:#edf0f1;border-radius:5px;margin-top:7px;overflow:hidden}.category-bar i{height:100%;display:block;border-radius:5px}
+    .tasks{display:grid;gap:8px}.task{background:#fff;border:1px solid var(--line);border-radius:14px;height:58px;padding:8px 12px;display:flex;align-items:center;gap:11px}.check{width:22px;height:22px;border:2px solid #ccd6d8;border-radius:7px;background:#fff}.task.done .check{background:var(--lime);border-color:var(--lime);position:relative}.task.done .check:after{content:"✓";position:absolute;color:#fff;font-weight:bold;left:5px;top:-1px}.task.done .task-name{text-decoration:line-through;color:#9aa3a9}.task-name{font-weight:700;font-size:14px;flex:1}.task-time{font-size:12px;color:var(--muted);background:#f4f6f7;border-radius:8px;padding:6px 8px}
+    .rightbar{background:#fff;border-right:1px solid var(--line);padding:28px 20px}.score-head{display:flex;justify-content:space-between;align-items:center}.score-head h3{margin:0}.level{font-size:12px;color:#7d8994}.ring{width:172px;height:172px;margin:24px auto;border-radius:50%;background:conic-gradient(var(--lime) 0 74%,#edf0ef 74% 100%);display:grid;place-items:center}.ring:before{content:"";width:136px;height:136px;border-radius:50%;background:#fff}.ring-content{position:absolute;text-align:center}.ring-content strong{display:block;font-size:34px}.ring-content small{color:var(--muted)}
+    .metrics{display:grid;gap:10px}.metric{border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;align-items:center;gap:9px}.metric i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal}.metric div{flex:1;font-size:13px;font-weight:800}.metric div small{display:block;color:var(--muted);margin-top:3px;font-weight:400}.metric b{font-size:13px}
+    .quote{margin-top:16px;background:#f5f7f8;border-radius:14px;padding:14px;color:#73808f;font-size:12px;line-height:1.7}
+    .plan-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.plan-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}.plan-card h4{margin:0 0 12px}.plan-row{display:flex;align-items:center;gap:10px;margin:9px 0}.plan-row label{width:90px;font-size:13px}.plan-row input{flex:1}.plan-row b{width:46px;text-align:left;font-size:13px}
+    .plan-total{margin-top:16px;height:50px;border-radius:14px;background:#edf6da;display:flex;align-items:center;justify-content:center;font-weight:900}
+    .focus-wrap{height:520px;display:grid;place-items:center}.focus-card{width:min(430px,100%);background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px;text-align:center}.focus-ring{width:230px;height:230px;border-radius:50%;border:12px solid #edf0ef;margin:18px auto;display:grid;place-items:center;position:relative;background:conic-gradient(var(--blue) 0deg,var(--blue) 0deg,#edf0ef 0deg)}.focus-ring .time{font-size:49px;font-weight:900}.focus-ring small{display:block;color:var(--muted);margin-top:5px}.focus-actions{display:flex;justify-content:center;gap:8px}.focus-actions button{border-radius:12px;padding:12px 20px}.secondary{background:#edf1f2;color:#596573}
+    .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,30px);background:var(--ink);color:#fff;border-radius:12px;padding:11px 16px;font-size:13px;opacity:0;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:1050px){.app{grid-template-columns:76px 1fr 250px}.sidebar{padding:22px 10px}.brand{justify-content:center;margin-inline:0}.brand span:last-child,.nav button span:last-child,.profile div{display:none}.nav button{justify-content:center;padding:0}.profile{justify-content:center}.categories{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:760px){.app{display:block;padding-bottom:72px}.sidebar{position:fixed;z-index:20;bottom:0;left:0;right:0;height:64px;border-left:0;border-top:1px solid var(--line);padding:7px 10px}.brand,.profile{display:none}.nav{height:100%;flex-direction:row;justify-content:space-around}.nav button{width:25%;height:48px;flex-direction:column;gap:1px;font-size:10px}.nav button span:first-child{font-size:16px}.nav button span:last-child{display:block}.rightbar{display:none}main{padding:18px 14px}.topbar h1{font-size:21px}.hero{grid-template-columns:1fr 130px;padding:20px}.hero h2{font-size:18px}.hero-art{transform:scale(.78);transform-origin:center}.categories{gap:8px}.category{padding:11px}.plan-grid{grid-template-columns:1fr}.focus-wrap{height:480px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M12 3v18M5 12h14" stroke="#172234" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="#172234" stroke-width="2"/></svg></div><span>ميزان الوقت</span></div>
+    <nav class="nav">
+      <button class="active" data-screen="today"><span>⌂</span><span>اليوم</span></button>
+      <button data-screen="plan"><span>◫</span><span>خطتي</span></button>
+      <button data-screen="focus"><span>◉</span><span>تركيز</span></button>
+      <button data-screen="stats"><span>▥</span><span>إحصائياتي</span></button>
+    </nav>
+    <div class="profile"><div class="avatar">ن</div><div><b>نور</b><small>مستكشف وقت</small></div></div>
+  </aside>
+  <main>
+    <header class="topbar"><h1 id="pageTitle">مساء الخير، نور</h1><div class="day-pill"><span id="dateText">الأربعاء، ٣ ديسمبر</span><span>▾</span></div></header>
+
+    <section id="today" class="screen active">
+      <div class="hero"><div><h2>جاهز لموازنة يومك؟</h2><p>كل ساعة موزونة تصنع يومًا أفضل.</p><button class="primary" onclick="showScreen('plan')">ابدأ التخطيط</button></div><div class="hero-art"><div class="sun"></div><div class="clock"></div></div></div>
+      <div class="section-head"><h3>توزيع اليوم</h3><button onclick="showScreen('plan')">تعديل الوقت</button></div>
+      <div class="categories">
+        <div class="category"><div class="category-top"><div class="cat-icon" style="background:#eaf3cf">💼</div><div class="cat-hours" id="workHours">4 س</div></div><div class="category-name">عمل ودراسة</div><div class="category-bar"><i id="workBar" style="width:50%;background:var(--lime)"></i></div></div>
+        <div class="category"><div class="category-top"><div class="cat-icon" style="background:#e7effb">🧠</div><div class="cat-hours" id="healthHours">2 س</div></div><div class="category-name">صحة وراحة</div><div class="category-bar"><i id="healthBar" style="width:25%;background:var(--blue)"></i></div></div>
+        <div class="category"><div class="category-top"><div class="cat-icon" style="background:#fff0da">🎮</div><div class="cat-hours" id="funHours">1.5 س</div></div><div class="category-name">ترفيه</div><div class="category-bar"><i id="funBar" style="width:19%;background:var(--orange)"></i></div></div>
+        <div class="category"><div class="category-top"><div class="cat-icon" style="background:#fbe7ec">👥</div><div class="cat-hours" id="socialHours">1 س</div></div><div class="category-name">علاقات اجتماعية</div><div class="category-bar"><i id="socialBar" style="width:13%;background:var(--pink)"></i></div></div>
+      </div>
+      <div class="section-head"><h3>مهام اليوم</h3><button onclick="addTask()">+ مهمة جديدة</button></div>
+      <div class="tasks" id="tasks"><div class="task"><button class="check" onclick="toggleTask(this)"></button><div class="task-name">إنهاء تقرير المشروع</div><div class="task-time">60 د</div></div><div class="task"><button class="check" onclick="toggleTask(this)"></button><div class="task-name">مشوار المشي الصباحي</div><div class="task-time">30 د</div></div><div class="task"><button class="check" onclick="toggleTask(this)"></button><div class="task-name">قراءة ١٥ صفحة</div><div class="task-time">25 د</div></div></div>
+    </section>
+
+    <section id="plan" class="screen"><div class="plan-grid"><div class="plan-card"><h4>وزّع يومك</h4><div class="plan-row"><label>عمل ودراسة</label><input type="range" id="work" min="0" max="10" step="0.5" value="4"><b id="workVal">4 س</b></div><div class="plan-row"><label>صحة وراحة</label><input type="range" id="health" min="0" max="10" step="0.5" value="2"><b id="healthVal">2 س</b></div><div class="plan-row"><label>ترفيه</label><input type="range" id="fun" min="0" max="10" step="0.5" value="1.5"><b id="funVal">1.5 س</b></div><div class="plan-row"><label>علاقات</label><input type="range" id="social" min="0" max="10" step="0.5" value="1"><b id="socialVal">1 س</b></div><div class="plan-total" id="planTotal">8.5 من 16 ساعة نشطة</div></div><div class="plan-card"><h4>هدف اليوم</h4><p style="color:var(--muted);font-size:13px;line-height:1.8">حافظ على توازن ٢٣ ساعة بين العمل والصحة والمتعة والعلاقات. الساعات المتبقية مخصصة للنوم والانتقالات.</p><button class="primary" style="width:100%;margin-top:20px" onclick="savePlan()">اعتمد الخطة</button></div></div></section>
+
+    <section id="focus" class="screen"><div class="focus-wrap"><div class="focus-card"><h3 style="margin:0">جلسة تركيز</h3><div class="focus-ring" id="focusRing"><div><div class="time" id="timer">25:00</div><small id="timerStatus">جاهز للبدء</small></div></div><div class="focus-actions"><button class="primary" id="timerBtn" onclick="toggleTimer()">ابدأ</button><button class="secondary" onclick="resetTimer()">إعادة</button></div></div></div></section>
+
+    <section id="stats" class="screen"><div class="hero" style="min-height:130px"><div><h2>أسبوع متوازن</h2><p>أنجزت 18 مهمة خلال الأسبوع الماضي.</p></div><div style="font-size:54px;text-align:center">🏆</div></div><div class="section-head"><h3>تقدمك</h3></div><div class="categories"><div class="category"><div class="cat-hours">٥ أيام</div><div class="category-name">أيام متوازنة</div></div><div class="category"><div class="cat-hours">٧١٪</div><div class="category-name">معدل الإنجاز</div></div><div class="category"><div class="cat-hours">٨٨٠ د</div><div class="category-name">تركيز الأسبوع</div></div><div class="category"><div class="cat-hours">+٤ نقط</div><div class="category-name">تحسن التوازن</div></div></div></section>
+  </main>
+  <aside class="rightbar"><div class="score-head"><h3>توازن اليوم</h3><span class="level">مستوى 4</span></div><div class="ring"><div class="ring-content"><strong id="scoreText">74</strong><small>نقاط</small></div></div><div class="metrics"><div class="metric"><i style="background:#edf6da">⚡</i><div>الاستمرارية<small>٣ أيام متتالية</small></div><b>+12</b></div><div class="metric"><i style="background:#eaf0fb">◷</i><div>التركيز<small>تعلمًا وعملًا</small></div><b id="focusMetric">٢ س ١٠ د</b></div><div class="metric"><i style="background:#fff0da">✦</i><div>التوازن<small>ممتاز جدًا</small></div><b id="balanceMetric">74%</b></div></div><div class="quote">“الوقت لا يُعاد، لكن بإمكانك أن تجعله ذا معنى اليوم.”</div></aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const ranges=['work','health','fun','social'];
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));const titles={today:'مساء الخير، نور',plan:'خطتي لليوم',focus:'جلسة التركيز',stats:'تطورك هذا الأسبوع'};document.getElementById('pageTitle').textContent=titles[id];}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
+function toast(text){const t=document.getElementById('toast');t.textContent=text;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function toggleTask(el){const task=el.closest('.task');task.classList.toggle('done');if(task.classList.contains('done')){toast('أحسنت! مهمة جديدة مكتملة');updateScore(4)}else updateScore(-4)}
+function addTask(){const name=prompt('اسم المهمة؟','مهمة جديدة');if(!name)return;const tasks=document.getElementById('tasks');const div=document.createElement('div');div.className='task';div.innerHTML='<button class="check" onclick="toggleTask(this)"></button><div class="task-name"></div><div class="task-time">30 د</div>';div.querySelector('.task-name').textContent=name;tasks.prepend(div)}
+let score=74;function updateScore(change){score=Math.max(0,Math.min(100,score+change));document.getElementById('scoreText').textContent=score;document.querySelector('.ring').style.background=`conic-gradient(var(--lime) 0 ${score}%,#edf0ef ${score}% 100%)`;document.getElementById('balanceMetric').textContent=score+'%'}
+function formatHour(v){return Number(v)%1===0?Math.round(v)+' س':v+' س'}
+function recalc(){let total=0;ranges.forEach(id=>{const v=document.getElementById(id).value;total+=Number(v);document.getElementById(id+'Val').textContent=formatHour(v);});document.getElementById('planTotal').textContent=total+' من 16 ساعة نشطة';document.getElementById('planTotal').style.background=total<=16?'#edf6da':'#ffe2e2'}
+ranges.forEach(id=>document.getElementById(id).addEventListener('input',recalc));
+function savePlan(){let total=0;ranges.forEach(id=>{const v=Number(document.getElementById(id).value);total+=v;document.getElementById(id+'Hours').textContent=formatHour(v);document.getElementById(id+'Bar').style.width=Math.min(100,v/8*100)+'%'});const scoreNow=Math.round(Math.max(20,100-Math.abs(total-8)*8));updateScore(scoreNow-score);toast('تم اعتماد خطة اليوم');showScreen('today')}
+let remaining=25*60,running=false,interval=null;
+function toggleTimer(){running=!running;const btn=document.getElementById('timerBtn');btn.textContent=running?'إيقاف مؤقت':'استئناف';document.getElementById('timerStatus').textContent=running?'جلسة تركيز نشطة':'تم الإيقاف مؤقتًا';if(running){interval=setInterval(()=>{remaining--;renderTimer();if(remaining<=0){clearInterval(interval);running=false;btn.textContent='ابدأ';document.getElementById('timerStatus').textContent='أحسنت، انتهت الجلسة!';updateScore(8);toast('انتهت جلسة التركيز')}},1000)}else clearInterval(interval)}
+function renderTimer(){const m=Math.floor(remaining/60),s=remaining%60;document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');const pct=(25*60-remaining)/(25*60)*360;document.getElementById('focusRing').style.background=`conic-gradient(var(--blue) ${pct}deg,#edf0ef ${pct}deg)`}
+function resetTimer(){clearInterval(interval);running=false;remaining=25*60;renderTimer();document.getElementById('timerBtn').textContent='ابدأ';document.getElementById('timerStatus').textContent='جاهز للبدء'}
+</script>
+</body>
+</html>
