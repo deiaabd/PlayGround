@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>وقت — تنظيم يومك</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><span></span></div><strong>وقت</strong></div>
+    <nav>
+      <button class="nav-item active" data-view="today"><span class="nav-icon">▦</span><span>اليوم</span></button>
+      <button class="nav-item" data-view="tasks"><span class="nav-icon">✓</span><span>المهام</span></button>
+      <button class="nav-item" data-view="focus"><span class="nav-icon">◷</span><span>جلسة تركيز</span></button>
+      <button class="nav-item" data-view="stats"><span class="nav-icon">⌁</span><span>الإحصاءات</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="nav-item" id="settingsBtn"><span class="nav-icon">⚙</span><span>الإعدادات</span></button>
+      <div class="profile"><div class="avatar">س</div><div><b>سارة أحمد</b><small>مساحة شخصية</small></div><span>⋮</span></div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div><p class="eyebrow" id="dateLabel"></p><h1 id="viewTitle">صباح الخير، سارة</h1></div>
+      <div class="header-actions"><button class="icon-btn" id="themeBtn" title="الوضع الليلي">☾</button><button class="add-btn" id="addTaskBtn"><span>＋</span> مهمة جديدة</button></div>
+    </header>
+
+    <section id="todayView" class="view active">
+      <div class="dashboard">
+        <div class="main-column">
+          <div class="progress-card">
+            <div class="progress-ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle id="ringFill" cx="40" cy="40" r="34"/></svg><b id="percent">0%</b></div>
+            <div class="progress-copy"><span>إنجاز اليوم</span><strong id="progressText">0 من 0 مهمة مكتملة</strong></div>
+            <div class="day-streak"><span>🔥</span><div><b id="streakCount">5 أيام</b><small>سلسلة إنجاز</small></div></div>
+          </div>
+
+          <div class="section-head"><div><h2>خطة اليوم</h2><p id="taskSummary"></p></div><button class="text-btn" id="filterBtn">قائمة اليوم⌄</button></div>
+          <div class="task-list" id="taskList"></div>
+        </div>
+
+        <aside class="right-column">
+          <div class="card focus-card"><div class="card-title"><h3>التركيز القادم</h3><button class="dots">•••</button></div><div id="nextTask"><div class="focus-time">25:00</div><b>ابدئي جلسة تركيز</b><small>اختر مهمة للبدء</small></div><button class="focus-btn" id="startFocusBtn">ابدأ التركيز</button></div>
+          <div class="card schedule-card"><div class="card-title"><h3>جدول اليوم</h3><button class="dots">•••</button></div><div class="timeline" id="timeline"></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="tasksView" class="view"><div class="panel"><div class="section-head"><div><h2>جميع المهام</h2><p>نظّم مهامك ورتّب أولوياتك</p></div></div><div class="task-list" id="allTaskList"></div></div></section>
+    <section id="focusView" class="view"><div class="focus-room"><div class="focus-orbit"><div class="focus-dial"><span id="focusTimer">25:00</span><small id="focusStatus">جلسة تركيز</small></div></div><button class="focus-btn large" id="focusToggle">ابدأ الجلسة</button><button class="text-btn" id="resetFocus">إعادة الضبط</button></div></section>
+    <section id="statsView" class="view"><div class="stats-grid"><div class="stat-card"><span>الوقت المركّز</span><b id="focusedHours">6س 25د</b><small>هذا الأسبوع</small></div><div class="stat-card"><span>المهام المكتملة</span><b id="completedStats">0</b><small>هذا الأسبوع</small></div><div class="stat-card"><span>معدل الإنجاز</span><b id="completionRate">0%</b><small>متوسط يومي</small></div></div><div class="panel chart-panel"><h3>نشاط الأسبوع</h3><div class="bars" id="bars"></div></div></section>
+  </main>
+
+  <div class="modal-backdrop" id="modal"><form class="modal" id="taskForm"><div class="modal-head"><h2>مهمة جديدة</h2><button type="button" class="close-btn" id="closeModal">×</button></div><label>اسم المهمة<input id="taskName" required placeholder="مثلاً: مراجعة التقرير" /></label><div class="form-row"><label>الوقت<input id="taskTime" type="time" value="09:00" /></label><label>المدة<select id="taskDuration"><option value="25">25 دقيقة</option><option value="45">45 دقيقة</option><option value="60">ساعة واحدة</option><option value="90">ساعة ونصف</option></select></label></div><label>التصنيف<select id="taskCategory"><option>عمل</option><option>تعليم</option><option>صحة</option><option>شخصي</option></select></label><button class="submit-btn">إضافة المهمة</button></form></div>
+  <script src="app.js"></script>
+</body>
+</html>
