@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام تنظيم الوقت</title>
+  <style>
+    :root { --purple:#6c63ff; --dark:#17182e; --muted:#9191a4; --pink:#ff6c9e; --yellow:#ffc857; --green:#5ed7b2; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:"Segoe UI",Tahoma,sans-serif; background:#eef0ff; color:var(--dark); }
+    button,input { font:inherit; }
+    .shell { min-height:100vh; display:grid; grid-template-columns:230px 1fr; }
+    aside { background:#fff; border-left:1px solid #eeeefa; padding:32px 22px; display:flex; flex-direction:column; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:21px; }
+    .brand-mark { width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7f75ff,#5751d8);display:grid;place-items:center;color:white;font-size:20px;box-shadow:0 8px 20px #7771d84d; }
+    nav { margin-top:42px; display:flex; flex-direction:column; gap:8px; }
+    nav button { border:0;background:none;color:#89899b;height:48px;border-radius:13px;display:flex;align-items:center;gap:12px;padding:0 16px;cursor:pointer;font-weight:700;text-align:right; }
+    nav button.active { background:#f0efff;color:#6660df; }
+    nav button span { font-size:20px;width:24px;text-align:center; }
+    .profile { margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:20px;border-top:1px solid #efeff6;font-size:13px; }
+    .avatar { width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffc6d9,#8dc9ff);display:grid;place-items:center;font-size:18px; }
+    main { padding:34px 42px 30px; overflow:hidden; }
+    header { display:flex;align-items:center;justify-content:space-between;margin-bottom:28px; }
+    h1 { margin:0;font-size:30px;letter-spacing:-.5px; }
+    .date { color:#9a9aaa;font-size:13px;margin-top:6px; }
+    .header-actions { display:flex;gap:10px; }
+    .icon-btn { width:42px;height:42px;border:0;border-radius:12px;background:#fff;color:#77778a;cursor:pointer;box-shadow:0 5px 18px #2323440a;font-size:18px; }
+    .grid { display:grid;grid-template-columns:minmax(360px,1.15fr) minmax(300px,.85fr);gap:22px;height:calc(100vh - 140px);max-height:650px; }
+    .card { background:#fff;border-radius:24px;padding:24px;box-shadow:0 12px 35px #3a3a7110; }
+    .left { display:grid;grid-template-rows:auto 1fr;gap:18px; }
+    .tasks-head { display:flex;justify-content:space-between;align-items:center;margin-bottom:10px; }
+    .tasks-head h2,.card h2 { margin:0;font-size:18px; }
+    .add-btn { width:38px;height:38px;border-radius:12px;border:0;background:#7169eb;color:white;font-size:22px;cursor:pointer;box-shadow:0 8px 16px #7169eb38; }
+    .task-list { display:flex;flex-direction:column;gap:9px;overflow:auto; }
+    .task { display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:13px 12px;border:1px solid #f0f0f6;border-radius:15px;transition:.2s;cursor:pointer; }
+    .task:hover { transform:translateY(-1px);box-shadow:0 8px 18px #3131680d; }
+    .task.done { opacity:.55; }
+    .task.done .task-title { text-decoration:line-through; }
+    .check { width:24px;height:24px;border:2px solid #dcddea;border-radius:8px;display:grid;place-items:center;color:white;cursor:pointer; }
+    .task.done .check { background:#62d3b1;border-color:#62d3b1; }
+    .task-title { font-weight:750;font-size:14px; }
+    .task-meta { color:#9b9baa;font-size:11px;margin-top:4px; }
+    .tag { border-radius:8px;padding:6px 8px;font-size:10px;font-weight:800; }
+    .tag.work { background:#eeeafe;color:#766bd8; }.tag.health { background:#e8faf4;color:#58b99c; }.tag.personal { background:#fff0f4;color:#df718f; }
+    .right { display:grid;grid-template-rows:auto 1fr;gap:16px; }
+    .timer-card { min-height:320px;position:relative;text-align:center; }
+    .timer-top { display:flex;justify-content:space-between;align-items:center; }
+    .select-task { border:0;background:#f5f5fa;border-radius:9px;padding:8px 10px;color:#77778a;font-size:11px;max-width:180px; }
+    .timer { width:220px;height:220px;border-radius:50%;margin:14px auto 8px;display:grid;place-items:center;position:relative;background:conic-gradient(var(--purple) var(--progress,0deg),#eeeef7 0); }
+    .timer::before { content:"";position:absolute;inset:12px;border-radius:50%;background:white; }
+    .timer-inner { position:relative;z-index:1;text-align:center; }
+    .time { font-size:42px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums; }
+    .timer-label { color:#aaaabd;font-size:12px;margin-top:4px; }
+    .timer-controls { display:flex;justify-content:center;gap:8px; }
+    .control { border:0;border-radius:11px;height:38px;padding:0 15px;cursor:pointer;font-weight:800;font-size:12px; }
+    .start { background:#6d66df;color:white;min-width:100px; }.reset { background:#f1f1f7;color:#858598;width:38px;padding:0;font-size:16px; }
+    .stats { display:grid;grid-template-columns:repeat(3,1fr);gap:8px; }
+    .stat { background:#fafaff;border-radius:14px;padding:13px 8px;text-align:center; }
+    .stat strong { display:block;font-size:17px; }.stat small { color:#9b9ba9;font-size:10px; }
+    .modal { display:none;position:fixed;inset:0;background:#17182e55;align-items:center;justify-content:center;z-index:20; }.modal.open{display:flex}
+    .modal-box { background:white;border-radius:20px;padding:22px;width:min(390px,calc(100% - 30px));box-shadow:0 24px 60px #17182e33; }
+    .modal-box h3 {margin-top:0}.modal-box input {width:100%;border:1px solid #e5e5ef;border-radius:10px;padding:12px;margin-bottom:10px;outline:none}
+    .modal-box .row {display:flex;gap:8px}.modal-box button {border:0;border-radius:10px;padding:11px 14px;cursor:pointer}.save {background:#6d66df;color:white}.cancel{background:#f1f1f7}
+    @media(max-width:900px){.shell{grid-template-columns:76px 1fr}.brand-name,nav button b,.profile div:not(.avatar){display:none}aside{padding:28px 13px}.brand{justify-content:center}nav button{justify-content:center;padding:0}.profile{justify-content:center}.grid{grid-template-columns:1fr;height:auto}.left{min-height:420px}.right{grid-template-columns:1fr}.timer-card{min-height:330px}main{padding:28px 20px}.header-actions{display:none}}
+    @media(max-width:620px){body{background:#f5f6fc}.shell{display:block}aside{position:fixed;z-index:10;bottom:0;left:0;right:0;height:68px;border-left:0;border-top:1px solid #eeeefa;padding:7px 12px}.brand,.profile{display:none}nav{margin:0;flex-direction:row;justify-content:space-around}nav button{width:58px;height:54px}nav button:nth-child(n+4){display:none}main{padding:22px 14px 88px}.grid{display:block}.left{height:390px;margin-bottom:14px}.right{display:grid}.card{border-radius:18px;padding:17px}.timer{width:190px;height:190px}.time{font-size:38px}h1{font-size:24px}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand"><div class="brand-mark">◷</div><div class="brand-name">وفت</div></div>
+    <nav>
+      <button class="active"><span>▦</span><b>نظرة عامة</b></button>
+      <button><span>✓</span><b>المهام</b></button>
+      <button><span>◷</span><b>المؤقت</b></button>
+      <button><span>▥</span><b>الإحصائيات</b></button>
+    </nav>
+    <div class="profile"><div class="avatar">ن</div><div><b>نور أحمد</b><br><small style="color:#aaa">مساحة شخصية</small></div></div>
+  </aside>
+  <main>
+    <header><div><h1>مرحبًا، نور 👋</h1><div class="date" id="date"></div></div><div class="header-actions"><button class="icon-btn">☀</button><button class="icon-btn">⚙</button></div></header>
+    <section class="grid">
+      <div class="left">
+        <div>
+          <div class="tasks-head"><h2>مهام اليوم</h2><button class="add-btn" id="addTask">+</button></div>
+          <div class="task-list" id="taskList"></div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="card timer-card">
+          <div class="timer-top"><h2>مؤقت التركيز</h2><select class="select-task" id="taskSelect"></select></div>
+          <div class="timer" id="timerRing"><div class="timer-inner"><div class="time" id="time">25:00</div><div class="timer-label" id="timerLabel">جلسة تركيز</div></div></div>
+          <div class="timer-controls"><button class="control start" id="startBtn">ابدأ التركيز</button><button class="control reset" id="resetBtn">↻</button></div>
+        </div>
+        <div class="card"><h2>التقدم اليومي</h2><div class="stats"><div class="stat"><strong id="doneCount">0/5</strong><small>مهام منجزة</small></div><div class="stat"><strong id="focusCount">1.5س</strong><small>وقت التركيز</small></div><div class="stat"><strong>82%</strong><small>نسبة الإنجاز</small></div></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="modal" id="modal"><div class="modal-box"><h3>إضافة مهمة جديدة</h3><input id="taskName" placeholder="اسم المهمة"><input id="taskTime" type="time" value="09:00"><div class="row"><button class="save" id="saveTask">حفظ المهمة</button><button class="cancel" id="cancelTask">إلغاء</button></div></div></div>
+<script>
+const defaultTasks=[
+ {title:'مراجعة التقرير الأسبوعي',time:'08:30 ص',tag:'عمل',cls:'work',done:false},
+ {title:'تمرين صباحي',time:'09:00 ص',tag:'صحة',cls:'health',done:true},
+ {title:'اجتماع فريق المنتج',time:'11:30 ص',tag:'عمل',cls:'work',done:false},
+ {title:'قراءة ساعة هادئة',time:'04:00 م',tag:'شخصي',cls:'personal',done:false},
+ {title:'تخطيط مهام الغد',time:'07:30 م',tag:'عمل',cls:'work',done:false}
+];
+let tasks=JSON.parse(localStorage.getItem('tasks-v1')||'null')||defaultTasks;
+const list=document.getElementById('taskList'),select=document.getElementById('taskSelect');
+function render(){
+ list.innerHTML='';select.innerHTML='';
+ tasks.forEach((t,i)=>{const el=document.createElement('div');el.className='task'+(t.done?' done':'');el.innerHTML=`<div class="check" data-i="${i}">${t.done?'✓':''}</div><div><div class="task-title">${t.title}</div><div class="task-meta">◷ ${t.time}</div></div><span class="tag ${t.cls}">${t.tag}</span>`;list.appendChild(el);const opt=document.createElement('option');opt.value=i;opt.textContent=t.title;select.appendChild(opt)});
+ document.querySelectorAll('.check').forEach(c=>c.onclick=e=>{e.stopPropagation();const i=+c.dataset.i;tasks[i].done=!tasks[i].done;localStorage.setItem('tasks-v1',JSON.stringify(tasks));render()});
+ const done=tasks.filter(t=>t.done).length;document.getElementById('doneCount').textContent=`${done}/${tasks.length}`;
+}
+render();
+document.getElementById('date').textContent=new Intl.DateTimeFormat('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
+const modal=document.getElementById('modal');document.getElementById('addTask').onclick=()=>modal.classList.add('open');document.getElementById('cancelTask').onclick=()=>modal.classList.remove('open');
+document.getElementById('saveTask').onclick=()=>{const name=document.getElementById('taskName').value.trim();if(!name)return;tasks.push({title:name,time:document.getElementById('taskTime').value||'09:00',tag:'شخصي',cls:'personal',done:false});localStorage.setItem('tasks-v1',JSON.stringify(tasks));document.getElementById('taskName').value='';modal.classList.remove('open');render()};
+let total=25*60,remaining=total,running=false,tick=null;
+function paint(){const m=Math.floor(remaining/60),s=remaining%60;document.getElementById('time').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;document.getElementById('timerRing').style.setProperty('--progress',`${360*(1-remaining/total)}deg`)}
+document.getElementById('startBtn').onclick=e=>{running=!running;e.target.textContent=running?'إيقاف مؤقت':'استئناف';if(running){tick=setInterval(()=>{remaining--;paint();if(remaining<=0){clearInterval(tick);running=false;e.target.textContent='ابدأ التركيز';remaining=total}},1000)}else clearInterval(tick)};
+document.getElementById('resetBtn').onclick=()=>{clearInterval(tick);running=false;remaining=total;document.getElementById('startBtn').textContent='ابدأ التركيز';paint()};
+paint();
+</script>
+</body>
+</html>
