@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dungeon of the Moss Key</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#10151a;color:#edf3df;font-family:Georgia,serif;touch-action:none}canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.hud{position:fixed;left:20px;right:20px;top:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:2px 2px #181b17}.brand{font-size:18px;font-weight:bold;letter-spacing:2px}.brand small{display:block;color:#9ac7ae;font-size:10px;margin-top:3px}.stats{text-align:right}.hearts{font-size:22px;letter-spacing:3px}.key{font-size:14px;color:#e7d69b;margin-top:4px}.toast{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);padding:10px 16px;border:2px solid #dacb8c;background:#18241ed9;color:#fff5b0;font-weight:bold;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1}.controls{position:fixed;inset:auto 18px 18px 18px;display:none;justify-content:space-between;align-items:end;pointer-events:none}.dpad{width:150px;height:150px;position:relative}.dpad button,.action{pointer-events:auto;border:2px solid #a9bda6;background:#1d332ed6;color:#fff;border-radius:16px;position:absolute}.dpad button{width:50px;height:50px;font-size:20px}.up{left:50px;top:0}.down{left:50px;bottom:0}.left{left:0;top:50px}.right{right:0;top:50px}.action{position:relative;width:76px;height:76px;border-radius:50%;font-size:13px;font-weight:bold;margin-bottom:10px}@media(pointer:coarse),(max-width:900px){.controls{display:flex}.brand{font-size:14px}.hud{top:10px}.toast{bottom:180px}}button{font-family:inherit;user-select:none;-webkit-user-select:none}button:active{background:#66836e!important}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud"><div class="brand">THE MOSS KEY<small>ANCIENT CHAMBER</small></div><div class="stats"><div class="hearts" id="hearts">♥ ♥ ♥</div><div class="key" id="key">KEY 0 / 1</div></div></div>
+<div class="toast" id="toast"></div>
+<div class="controls"><div class="dpad"><button class="up" data-key="ArrowUp">▲</button><button class="down" data-key="ArrowDown">▼</button><button class="left" data-key="ArrowLeft">◀</button><button class="right" data-key="ArrowRight">▶</button></div><button class="action" id="action">SWORD</button></div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W,H,scale;
+const keys={},S=3;let won=false,dead=false,last=0,shake=0;
+const world={walls:[],key:null,boss:null,loot:[]};
+const p={x:96,y:260,w:14,h:16,hp:3,face:'down',inv:0,attack:0,hasKey:false};
+function resize(){W=innerWidth;H=innerHeight;canvas.width=W;canvas.height=H;scale=Math.max(.55,Math.min(W/640,H/420));}addEventListener('resize',resize);resize();
+const rooms={x:30,y:55,w:580,h:330};
+// Pillars and simple dungeon wall props
+world.walls=[{x:0,y:55,w:640,h:18},{x:0,y:385,w:640,h:18},{x:0,y:55,w:18,h:330},{x:622,y:55,w:18,h:330},
+{x:145,y:125,w:58,h:18},{x:145,y:125,w:18,h:58},{x:437,y:125,w:58,h:18},{x:477,y:125,w:18,h:58},
+{x:145,y:290,w:18,h:58},{x:145,y:330,w:58,h:18},{x:477,y:290,w:18,h:58},{x:437,y:330,w:58,h:18},
+{x:300,y:175,w:40,h:40},{x:300,y:245,w:40,h:40}];
+world.key={x:318,y:205,taken:false};world.boss={x:500,y:270,w:34,h:34,hp:6,alive:true,phase:0};
+function rects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function solid(x,y,w,h){if(x<18||x+w>622||y<73||y+h>385)return true;return world.walls.some(r=>rects({x,y,w,h},r))}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+function update(dt){if(dead||won)return;p.inv=Math.max(0,p.inv-dt);p.attack=Math.max(0,p.attack-dt);let dx=0,dy=0;if(keys.ArrowLeft||keys.KeyA)dx--;if(keys.ArrowRight||keys.KeyD)dx++;if(keys.ArrowUp||keys.KeyW)dy--;if(keys.ArrowDown||keys.KeyS)dy++;
+if(dx||dy){if(Math.abs(dx)>Math.abs(dy))p.face=dx<0?'left':'right';else p.face=dy<0?'up':'down';let nx=p.x+dx*90*dt,ny=p.y+dy*90*dt;if(!solid(nx,p.y,p.w,p.h))p.x=nx;if(!solid(p.x,ny,p.w,p.h))p.y=ny}
+if(!world.key.taken&&Math.hypot(p.x-world.key.x,p.y-world.key.y)<24){world.key.taken=true;p.hasKey=true;toast('MOSS KEY FOUND');document.getElementById('key').textContent='KEY 1 / 1'}
+let b=world.boss;if(b.alive){b.phase+=dt;let a=Math.atan2(p.y-b.y,p.x-b.x);let speed=p.hasKey?45:18;b.x+=Math.cos(a)*speed*dt;b.y+=Math.sin(a)*speed*dt;if(rects(p,b)){if(p.inv<=0){p.hp--;p.inv=1.2;shake=8;let px=p.x-b.x,py=p.y-b.y;if(Math.abs(px)>Math.abs(py))p.x+=px>0?32:-32;else p.y+=py>0?32:-32;if(p.hp<=0){dead=true;toast('YOU FELL — PRESS R')}}}}
+if(p.attack>0){let ax=p.x+(p.face==='left'?-20:p.face==='right'?20:0),ay=p.y+(p.face==='up'?-20:p.face==='down'?20:0);let slash={x:ax-10,y:ay-10,w:24,h:24};if(b.alive&&rects(slash,b)){b.hp-=1;p.attack=-.15;b.x+=p.face==='left'?-20:p.face==='right'?20:p.face==='up'?0:0;shake=4;if(b.hp<=0){b.alive=false;toast(p.hasKey?'THE CURSE IS BROKEN':'THE GUARDIAN IS DEFEATED');won=p.hasKey;for(let i=0;i<12;i++)world.loot.push({x:b.x+17,y:b.y+17,a:i/12*Math.PI*2,t:1})}}}}
+world.loot.forEach(o=>{o.x+=Math.cos(o.a)*dt*15;o.y+=Math.sin(o.a)*dt*15;o.t-=dt});world.loot=world.loot.filter(o=>o.t>0);
+}
+function attack(){if(!dead&&!won&&p.attack<=0)p.attack=.22}
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'||e.code==='KeyX'||e.code==='KeyZ')attack();if(e.code==='KeyR'&&dead)location.reload()});addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const c=b.dataset.key;function on(e){e.preventPreventDefault?.();keys[c=true?c:c]=true}b.addEventListener('pointerdown',e=>{e.preventDefault();keys[c=== 'ArrowUp'?'ArrowUp':c]=true});b.addEventListener('pointerup',()=>keys[c]=false);b.addEventListener('pointerleave',()=>keys[c]=false)});document.getElementById('action').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+function tile(x,y,c){ctx.fillStyle=c;ctx.fillRect(x,y,32,32)}
+function draw(){ctx.save();ctx.clearRect(0,0,W,H);ctx.fillStyle='#101a17';ctx.fillRect(0,0,W,H);let ox=(W-640*scale)/2,oy=(H-420*scale)/2;ctx.translate(ox+(shake? (Math.random-.5)*shake:0),oy);ctx.scale(scale,scale);ctx.fillStyle='#1d2a21';ctx.fillRect(18,73,604,312);
+for(let y=73;y<385;y+=32)for(let x=18;x<622;x+=32){tile(x,y,(Math.floor(x/32)+Math.floor(y/32))%2?'#26352b':'#29392d')}
+// border and bricks
+ctx.fillStyle='#4a503c';ctx.fillRect(0,55,640,18);ctx.fillRect(0,385,640,18);ctx.fillRect(0,55,18,330);ctx.fillRect(622,55,18,330);ctx.fillStyle='#777657';for(let x=20;x<620;x+=32){ctx.fillRect(x,55,22,4);ctx.fillRect(x,397,22,4)}ctx.fillStyle='#78816b';world.walls.slice(4).forEach(r=>{ctx.fillStyle='#596347';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle='#8a906c';ctx.strokeRect(r.x+2,r.y+2,r.w-4,r.h-4)});
+// locked exit symbol
+ctx.fillStyle='#d0bd73';ctx.fillRect(611,202,11,46);ctx.fillStyle='#f2df91';ctx.fillRect(612,216,9,16);if(!won){ctx.fillStyle='#17211b';ctx.font='bold 11px Georgia';ctx.fillText('LOCKED',610,196)}
+if(!world.key.taken){ctx.fillStyle='#d4be62';ctx.beginPath();ctx.arc(world.key.x,world.key.y,7,0,7);ctx.fill();ctx.fillRect(world.key.x-4,world.key.y+4,20,5);ctx.strokeStyle='#f1de8d';ctx.strokeRect(world.key.x-8,world.key.y-11,16,13)}
+// key-keeper boss
+let b=world.boss;if(b.alive){ctx.fillStyle='#24362f';ctx.beginPath();ctx.arc(b.x+17,b.y+17,18,0,7);ctx.fill();ctx.fillStyle='#9d9f68';ctx.beginPath();ctx.moveTo(b.x+17,b.y-4);ctx.lineTo(b.x+31,b.y+15);ctx.lineTo(b.x+26,b.y+35);ctx.lineTo(b.x+8,b.y+35);ctx.lineTo(b.x+3,b.y+15);ctx.fill();ctx.fillStyle='#1a2420';ctx.fillRect(b.x+8,b.y+14,5,5);ctx.fillRect(b.x+23,b.y+14,5,5);ctx.fillStyle='#cfdf70';ctx.fillRect(b.x+10,b.y+11,3,3);ctx.fillRect(b.x+25,b.y+11,3,3);ctx.fillStyle='#bd3e32';ctx.fillRect(b.x+12,b.y+29,12,3)}
+world.loot.forEach(o=>{ctx.fillStyle='#c8b94d';ctx.fillRect(o.x,o.y,3,3)});
+// player
+if(p.inv<=0||Math.floor(p.inv*12)%2===0){ctx.fillStyle='#c8a55b';ctx.fillRect(p.x+2,p.y+9,p.w-4,p.h-7);ctx.fillStyle='#e6d4a1';ctx.fillRect(p.x+3,p.y,p.w-6,10);ctx.fillStyle='#263b33';ctx.fillRect(p.x+2,p.y+3,p.w-4,3);ctx.fillStyle='#b9c6a2';ctx.fillRect(p.x+5,p.y+5,3,3);ctx.fillRect(p.x+12,p.y+5,3,3);ctx.fillStyle='#4d7a62';ctx.fillRect(p.x+1,p.y+11,p.w-2,7)}
+if(p.attack>0){ctx.strokeStyle='#f6f0b1';ctx.lineWidth=4;ctx.beginPath();let ax=p.x+7,ay=p.y+8;if(p.face==='right')ctx.arc(ax,ay,18,-1.2,1.2);else if(p.face==='left')ctx.arc(ax,ay,18,1.9,4.4);else if(p.face==='up')ctx.arc(ax,ay,18,3.5,5.8);else ctx.arc(ax,ay,18,.3,2.6);ctx.stroke()}
+if(won||dead){ctx.fillStyle='#101713c9';ctx.fillRect(0,55,640,348);ctx.fillStyle='#f4e7ae';ctx.textAlign='center';ctx.font='bold 38px Georgia';ctx.fillText(won?'CHAMBER CONQUERED':'YOU HAVE FALLEN',320,220);ctx.font='16px Georgia';ctx.fillStyle='#bad4bd';ctx.fillText(won?'The Moss Key is safe in your hands':'Press R to rise again',320,250)}ctx.restore();document.getElementById('hearts').textContent=Array.from({length:3},(_,i)=>i<p.hp?'♥':'♡').join(' ')}
+function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}toast('FIND THE KEY • DEFEAT THE GUARDIAN');requestAnimationFrame(loop);
+</script>
+</body>
+</html>
