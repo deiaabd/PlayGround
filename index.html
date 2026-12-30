@@ -43,6 +43,16 @@
     .tag { border-radius:8px;padding:6px 8px;font-size:10px;font-weight:800; }
     .tag.work { background:#eeeafe;color:#766bd8; }.tag.health { background:#e8faf4;color:#58b99c; }.tag.personal { background:#fff0f4;color:#df718f; }
     .right { display:grid;grid-template-rows:auto 1fr;gap:16px; }
+    main[data-page="tasks"] .right,
+    main[data-page="timer"] .left,
+    main[data-page="timer"] .stats,
+    main[data-page="stats"] .left,
+    main[data-page="stats"] .timer-card,
+    main[data-page="overview"] .left,
+    main[data-page="overview"] .right { display:grid; }
+    main[data-page="tasks"] .grid,
+    main[data-page="timer"] .grid,
+    main[data-page="stats"] .grid { grid-template-columns:1fr; }
     .timer-card { min-height:320px;position:relative;text-align:center; }
     .timer-top { display:flex;justify-content:space-between;align-items:center; }
     .select-task { border:0;background:#f5f5fa;border-radius:9px;padding:8px 10px;color:#77778a;font-size:11px;max-width:180px; }
@@ -116,13 +126,25 @@ function render(){
 }
 render();
 document.getElementById('date').textContent=new Intl.DateTimeFormat('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
-const sectionMap={overview:'main',tasks:'tasks-section',timer:'timer-section',stats:'stats-section'};
+const main=document.querySelector('main');
+function showPage(page){
+ main.dataset.page=page;
+ const grid=document.querySelector('.grid');
+ const tasks=document.querySelector('#tasks-section');
+ const timer=document.querySelector('#timer-section');
+ const stats=document.querySelector('#stats-section');
+ tasks.style.display=page==='overview'||page==='tasks'?'grid':'none';
+ timer.style.display=page==='overview'||page==='timer'?'grid':'none';
+ stats.style.display=page==='overview'||page==='stats'?'block':'none';
+ if(page==='overview') grid.style.gridTemplateColumns='minmax(360px,1.15fr) minmax(300px,.85fr)';
+ else grid.style.gridTemplateColumns='1fr';
+}
 document.querySelectorAll('nav button').forEach(button=>button.addEventListener('click',()=>{
  document.querySelectorAll('nav button').forEach(item=>item.classList.remove('active'));
  button.classList.add('active');
- const target=document.querySelector(button.dataset.section==='overview'?'.grid':'#'+sectionMap[button.dataset.section]);
- if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+ showPage(button.dataset.section);
 }));
+showPage('overview');
 const modal=document.getElementById('modal');document.getElementById('addTask').onclick=()=>modal.classList.add('open');document.getElementById('cancelTask').onclick=()=>modal.classList.remove('open');
 document.getElementById('saveTask').onclick=()=>{const name=document.getElementById('taskName').value.trim();if(!name)return;tasks.push({title:name,time:document.getElementById('taskTime').value||'09:00',tag:'شخصي',cls:'personal',done:false});localStorage.setItem('tasks-v1',JSON.stringify(tasks));document.getElementById('taskName').value='';modal.classList.remove('open');render()};
 let total=25*60,remaining=total,running=false,tick=null;
