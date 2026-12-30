@@ -70,29 +70,29 @@
   <aside>
     <div class="brand"><div class="brand-mark">◷</div><div class="brand-name">وفت</div></div>
     <nav>
-      <button class="active"><span>▦</span><b>نظرة عامة</b></button>
-      <button><span>✓</span><b>المهام</b></button>
-      <button><span>◷</span><b>المؤقت</b></button>
-      <button><span>▥</span><b>الإحصائيات</b></button>
+      <button class="active" data-section="overview"><span>▦</span><b>نظرة عامة</b></button>
+      <button data-section="tasks"><span>✓</span><b>المهام</b></button>
+      <button data-section="timer"><span>◷</span><b>المؤقت</b></button>
+      <button data-section="stats"><span>▥</span><b>الإحصائيات</b></button>
     </nav>
     <div class="profile"><div class="avatar">ن</div><div><b>نور أحمد</b><br><small style="color:#aaa">مساحة شخصية</small></div></div>
   </aside>
   <main>
     <header><div><h1>مرحبًا، نور 👋</h1><div class="date" id="date"></div></div><div class="header-actions"><button class="icon-btn">☀</button><button class="icon-btn">⚙</button></div></header>
     <section class="grid">
-      <div class="left">
+      <div class="left" id="tasks-section">
         <div>
           <div class="tasks-head"><h2>مهام اليوم</h2><button class="add-btn" id="addTask">+</button></div>
           <div class="task-list" id="taskList"></div>
         </div>
       </div>
       <div class="right">
-        <div class="card timer-card">
+        <div class="card timer-card" id="timer-section">
           <div class="timer-top"><h2>مؤقت التركيز</h2><select class="select-task" id="taskSelect"></select></div>
           <div class="timer" id="timerRing"><div class="timer-inner"><div class="time" id="time">25:00</div><div class="timer-label" id="timerLabel">جلسة تركيز</div></div></div>
           <div class="timer-controls"><button class="control start" id="startBtn">ابدأ التركيز</button><button class="control reset" id="resetBtn">↻</button></div>
         </div>
-        <div class="card"><h2>التقدم اليومي</h2><div class="stats"><div class="stat"><strong id="doneCount">0/5</strong><small>مهام منجزة</small></div><div class="stat"><strong id="focusCount">1.5س</strong><small>وقت التركيز</small></div><div class="stat"><strong>82%</strong><small>نسبة الإنجاز</small></div></div></div>
+        <div class="card" id="stats-section"><h2>التقدم اليومي</h2><div class="stats"><div class="stat"><strong id="doneCount">0/5</strong><small>مهام منجزة</small></div><div class="stat"><strong id="focusCount">1.5س</strong><small>وقت التركيز</small></div><div class="stat"><strong>82%</strong><small>نسبة الإنجاز</small></div></div></div>
       </div>
     </section>
   </main>
@@ -116,6 +116,13 @@ function render(){
 }
 render();
 document.getElementById('date').textContent=new Intl.DateTimeFormat('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
+const sectionMap={overview:'main',tasks:'tasks-section',timer:'timer-section',stats:'stats-section'};
+document.querySelectorAll('nav button').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('nav button').forEach(item=>item.classList.remove('active'));
+ button.classList.add('active');
+ const target=document.querySelector(button.dataset.section==='overview'?'.grid':'#'+sectionMap[button.dataset.section]);
+ if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+}));
 const modal=document.getElementById('modal');document.getElementById('addTask').onclick=()=>modal.classList.add('open');document.getElementById('cancelTask').onclick=()=>modal.classList.remove('open');
 document.getElementById('saveTask').onclick=()=>{const name=document.getElementById('taskName').value.trim();if(!name)return;tasks.push({title:name,time:document.getElementById('taskTime').value||'09:00',tag:'شخصي',cls:'personal',done:false});localStorage.setItem('tasks-v1',JSON.stringify(tasks));document.getElementById('taskName').value='';modal.classList.remove('open');render()};
 let total=25*60,remaining=total,running=false,tick=null;
